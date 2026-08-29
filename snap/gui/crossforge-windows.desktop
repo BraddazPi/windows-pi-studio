@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=CrossForge Windows Builder
+GenericName=Windows App Builder
+Comment=Build native Windows apps from Linux with AI assist
+Exec=crossforge-windows
+Icon=${SNAP}/meta/gui/icon.png
+Terminal=false
+Categories=Development;IDE;
+Keywords=Windows;WinUI;Fluent;Avalonia;CrossForge;AI;
+StartupNotify=true

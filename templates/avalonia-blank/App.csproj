@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationTitle>{{APP_LABEL}}</ApplicationTitle>
+    <RootNamespace>{{PROJECT_NAME}}</RootNamespace>
+    <AssemblyName>{{PRODUCT_NAME}}</AssemblyName>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.5" />
+    <PackageReference Include="Avalonia.Win32" Version="11.2.5" />
+    <PackageReference Include="FluentAvaloniaUI" Version="2.2.0" />
+  </ItemGroup>
+</Project>

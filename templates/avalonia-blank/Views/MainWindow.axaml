@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:FluentAvalonia.UI.Controls"
+        x:Class="{{PROJECT_NAME}}.Views.MainWindow"
+        Title="{{APP_LABEL}}"
+        Width="960" Height="640"
+        TransparencyLevelHint="Mica"
+        Background="Transparent"
+        ExtendClientAreaToDecorationsHint="True">
+  <ui:NavigationView IsSettingsVisible="True" PaneDisplayMode="Left">
+    <ui:NavigationView.MenuItems>
+      <ui:NavigationViewItem Content="Home" />
+    </ui:NavigationView.MenuItems>
+    <TextBlock Margin="24" FontSize="24" FontWeight="SemiBold" Text="{{APP_LABEL}}" />
+  </ui:NavigationView>
+</Window>

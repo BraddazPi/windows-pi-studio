@@ -1,0 +1,12 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sty="using:FluentAvalonia.Styling"
+             x:Class="Disk.Windows.App"
+             RequestedThemeVariant="Default">
+    <Application.Styles>
+        <!-- Windows 11 Fluent: system light/dark + user accent -->
+        <sty:FluentAvaloniaTheme PreferSystemTheme="True"
+                                 PreferUserAccentColor="True"
+                                 UseSystemFontOnWindows="True" />
+    </Application.Styles>
+</Application>

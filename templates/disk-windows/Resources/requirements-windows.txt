@@ -1,0 +1,21 @@
+# Analysis stack for the native Fluent Windows app (no Tk / CustomTkinter).
+# Installed into %LOCALAPPDATA%\D.I.S.K\venv on first launch (CPython 3.13).
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+pandas>=2.1.0
+numpy>=1.26.0
+scikit-learn>=1.3.0
+joblib>=1.3.0
+onnx>=1.15.0
+onnxruntime>=1.17.0
+skl2onnx>=1.16.0
+fpdf2>=2.7.0
+matplotlib>=3.8.0
+pyyaml>=6.0.1
+python-dateutil>=2.8.2
+python-dotenv>=1.0.0
+PySocks>=1.7.1
+feedparser>=6.0.0
+Pillow>=10.0.0
+deep-translator>=1.11.4
+websocket-client>=1.7.0

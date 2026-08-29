@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Windows Pi Studio — native GTK desktop application launcher
+set -euo pipefail
+
+APP_ID="windows-pi-studio"
+APP_NAME="Windows Pi Studio"
+
+resolve_root() {
+  if [[ -n "${WPS_ROOT:-}" && -f "${WPS_ROOT}/desktop_main.py" ]]; then
+    printf '%s\n' "$WPS_ROOT"
+    return
+  fi
+  local here
+  here="$(CDPATH= cd -- "$(dirname "$0")" && pwd)"
+  if [[ -f "$here/../desktop_main.py" ]]; then
+    CDPATH= cd -- "$here/.." && pwd
+    return
+  fi
+  local share="${XDG_DATA_HOME:-$HOME/.local/share}/$APP_ID"
+  if [[ -f "$share/desktop_main.py" ]]; then
+    printf '%s\n' "$share"
+    return
+  fi
+  echo "Cannot find $APP_NAME install. Run scripts/install.sh first." >&2
+  exit 1
+}
+
+ROOT="$(resolve_root)"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/$APP_ID"
+mkdir -p "$STATE_DIR"
+
+load_env() {
+  if [[ -f "$ROOT/.env" ]]; then
+    set -a
+    # shellcheck disable=SC1091
+    source "$ROOT/.env"
+    set +a
+  fi
+}
+
+ensure_venv() {
+  if [[ ! -x "$ROOT/.venv/bin/python" ]]; then
+    echo "Setting up $APP_NAME…"
+    "$ROOT/scripts/setup.sh"
+  fi
+  if ! "$ROOT/.venv/bin/python" -c "import gi; gi.require_version('Gtk','3.0'); from gi.repository import Gtk" 2>/dev/null; then
+    echo "GTK bindings missing. Recreate the venv with system packages:" >&2
+    echo "  cd \"$ROOT\" && rm -rf .venv && python3 -m venv --system-site-packages .venv && ./scripts/setup.sh" >&2
+    exit 1
+  fi
+}
+
+run_app() {
+  load_env
+  ensure_venv
+  export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+  export WPS_HOST="${WPS_HOST:-127.0.0.1}"
+  export WPS_PORT="${WPS_PORT:-8767}"
+  cd "$ROOT"
+  exec "$ROOT/.venv/bin/python" "$ROOT/desktop_main.py" "$@"
+}
+
+cmd="${1:-open}"
+case "$cmd" in
+  open|start|app|"")
+    run_app
+    ;;
+  -h|--help|help)
+    echo "$APP_NAME — native desktop application"
+    echo "Usage: windows-pi-studio"
+    ;;
+  *)
+    echo "Usage: windows-pi-studio" >&2
+    exit 2
+    ;;
+esac

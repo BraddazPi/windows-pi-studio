@@ -1,0 +1,315 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:FluentAvalonia.UI.Controls"
+        xmlns:vm="using:Disk.Windows.ViewModels"
+        x:Class="Disk.Windows.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="D.I.S.K"
+        Width="1280" Height="800"
+        MinWidth="960" MinHeight="640"
+        TransparencyLevelHint="Mica"
+        Background="Transparent"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="40"
+        WindowStartupLocation="CenterScreen">
+
+  <DockPanel>
+    <!-- Caption / title -->
+    <Grid DockPanel.Dock="Top" Height="40" Margin="12,0,140,0">
+      <TextBlock Text="D.I.S.K"
+                 VerticalAlignment="Center"
+                 FontSize="13"
+                 FontWeight="SemiBold"
+                 Opacity="0.9" />
+    </Grid>
+
+    <ui:NavigationView x:Name="Nav"
+                       IsSettingsVisible="True"
+                       PaneDisplayMode="Left"
+                       IsPaneToggleButtonVisible="True"
+                       OpenPaneLength="260"
+                       CompactPaneLength="48"
+                       IsBackButtonVisible="False"
+                       SelectionChanged="OnNavChanged">
+      <ui:NavigationView.MenuItems>
+        <ui:NavigationViewItemHeader Content="Workflow" />
+        <ui:NavigationViewItem Content="Pipeline" Tag="pipeline">
+          <ui:NavigationViewItem.IconSource>
+            <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.Play}" />
+          </ui:NavigationViewItem.IconSource>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="Security" Tag="security">
+          <ui:NavigationViewItem.IconSource>
+            <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.ProtectedDocument}" />
+          </ui:NavigationViewItem.IconSource>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="Algorithm" Tag="algorithm">
+          <ui:NavigationViewItem.IconSource>
+            <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.FourBars}" />
+          </ui:NavigationViewItem.IconSource>
+        </ui:NavigationViewItem>
+
+        <ui:NavigationViewItemHeader Content="Intel" />
+        <ui:NavigationViewItem Content="Election" Tag="election">
+          <ui:NavigationViewItem.IconSource>
+            <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.Globe}" />
+          </ui:NavigationViewItem.IconSource>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="Propaganda" Tag="propaganda">
+          <ui:NavigationViewItem.IconSource>
+            <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.Comment}" />
+          </ui:NavigationViewItem.IconSource>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="AI Feed" Tag="ai_feed">
+          <ui:NavigationViewItem.IconSource>
+            <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.PreviewLink}" />
+          </ui:NavigationViewItem.IconSource>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="Theatre" Tag="theatre">
+          <ui:NavigationViewItem.IconSource>
+            <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.Map}" />
+          </ui:NavigationViewItem.IconSource>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="Clusters" Tag="clusters">
+          <ui:NavigationViewItem.IconSource>
+            <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.People}" />
+          </ui:NavigationViewItem.IconSource>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="Shadow Fleet" Tag="shadowfleet">
+          <ui:NavigationViewItem.IconSource>
+            <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.World}" />
+          </ui:NavigationViewItem.IconSource>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="Hybrid" Tag="hybrid">
+          <ui:NavigationViewItem.IconSource>
+            <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.Permissions}" />
+          </ui:NavigationViewItem.IconSource>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="Tension" Tag="tension">
+          <ui:NavigationViewItem.IconSource>
+            <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.Alert}" />
+          </ui:NavigationViewItem.IconSource>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="Units" Tag="units">
+          <ui:NavigationViewItem.IconSource>
+            <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.Contact}" />
+          </ui:NavigationViewItem.IconSource>
+        </ui:NavigationViewItem>
+
+        <ui:NavigationViewItemHeader Content="Output" />
+        <ui:NavigationViewItem Content="Reports" Tag="reports">
+          <ui:NavigationViewItem.IconSource>
+            <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.Document}" />
+          </ui:NavigationViewItem.IconSource>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="Help" Tag="help">
+          <ui:NavigationViewItem.IconSource>
+            <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.Help}" />
+          </ui:NavigationViewItem.IconSource>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="Activity" Tag="activity">
+          <ui:NavigationViewItem.IconSource>
+            <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.List}" />
+          </ui:NavigationViewItem.IconSource>
+        </ui:NavigationViewItem>
+      </ui:NavigationView.MenuItems>
+
+      <ui:NavigationView.FooterMenuItems>
+        <ui:NavigationViewItem Content="{Binding AppVersion, StringFormat='v{0}'}"
+                               SelectsOnInvoked="False">
+          <ui:NavigationViewItem.IconSource>
+            <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.Important}" />
+          </ui:NavigationViewItem.IconSource>
+        </ui:NavigationViewItem>
+      </ui:NavigationView.FooterMenuItems>
+
+      <DockPanel Margin="0">
+        <!-- FluentAvalonia 2.x: CommandBarButton (not WinUI AppBarButton) -->
+        <ui:CommandBar DockPanel.Dock="Top" DefaultLabelPosition="Right">
+          <ui:CommandBar.PrimaryCommands>
+            <ComboBox Width="140"
+                      ItemsSource="{Binding Presets}"
+                      SelectedItem="{Binding Preset}" />
+            <ui:CommandBarButton Label="Run pipeline"
+                                 Command="{Binding RunPipelineCommand}"
+                                 IsEnabled="{Binding !IsBusy}">
+              <ui:CommandBarButton.IconSource>
+                <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.Play}" />
+              </ui:CommandBarButton.IconSource>
+            </ui:CommandBarButton>
+            <ui:CommandBarButton Label="Stop"
+                                 Command="{Binding StopCommand}">
+              <ui:CommandBarButton.IconSource>
+                <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.Stop}" />
+              </ui:CommandBarButton.IconSource>
+            </ui:CommandBarButton>
+            <ui:CommandBarButton Label="Refresh"
+                                 Command="{Binding RefreshCommand}">
+              <ui:CommandBarButton.IconSource>
+                <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.Refresh}" />
+              </ui:CommandBarButton.IconSource>
+            </ui:CommandBarButton>
+            <ui:CommandBarButton Label="Dossier"
+                                 Command="{Binding OpenDossierCommand}"
+                                 IsEnabled="{Binding HasSelection}">
+              <ui:CommandBarButton.IconSource>
+                <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.ContactInfo}" />
+              </ui:CommandBarButton.IconSource>
+            </ui:CommandBarButton>
+            <ui:CommandBarToggleButton Label="Watch"
+                                       IsChecked="{Binding Watching}">
+              <ui:CommandBarToggleButton.IconSource>
+                <ui:SymbolIconSource Symbol="{x:Static ui:Symbol.Clock}" />
+              </ui:CommandBarToggleButton.IconSource>
+            </ui:CommandBarToggleButton>
+          </ui:CommandBar.PrimaryCommands>
+        </ui:CommandBar>
+
+        <Border DockPanel.Dock="Bottom"
+                Padding="12,8"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                BorderThickness="0,1,0,0">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <ui:ProgressRing IsActive="{Binding IsBusy}"
+                             Width="16" Height="16"
+                             Margin="0,0,10,0" />
+            <TextBlock Grid.Column="1"
+                       Text="{Binding StatusLine}"
+                       Opacity="0.75"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="2"
+                       Text="{Binding HostLabel}"
+                       Opacity="0.55"
+                       Margin="12,0"
+                       VerticalAlignment="Center" />
+            <TextBlock Grid.Column="3"
+                       Text="{Binding Backend}"
+                       Opacity="0.45"
+                       FontFamily="Cascadia Mono, Consolas"
+                       FontSize="11"
+                       VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+
+        <ui:InfoBar IsOpen="{Binding NoticeVisible}"
+                    Severity="Informational"
+                    Title="{Binding NoticeTitle}"
+                    Message="{Binding Notice}"
+                    IsClosable="True"
+                    Margin="16,8,16,0" />
+
+        <Grid ColumnDefinitions="*,280" Margin="16">
+          <ScrollViewer>
+            <StackPanel Spacing="12">
+              <TextBlock Text="{Binding SectionTitle}"
+                         FontSize="24"
+                         FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Snapshot.Summary}"
+                         TextWrapping="Wrap"
+                         Opacity="0.8" />
+
+              <Border IsVisible="{Binding ShowClusterPanel}"
+                      Padding="14"
+                      CornerRadius="8"
+                      Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="DISK cluster (other machines)" FontWeight="SemiBold" />
+                  <TextBlock Text="Any D.I.S.K install on this LAN (Pi, Mac, Windows, phone) can be coordinator or worker with the same token. Workers take scoring jobs. This PC keeps official models when it is coordinator. Off by default."
+                             TextWrapping="Wrap"
+                             Opacity="0.7" />
+                  <CheckBox Content="Enable LAN cluster on this machine"
+                            IsChecked="{Binding ClusterEnabled}" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="This machine" VerticalAlignment="Center" />
+                    <ComboBox Width="180"
+                              ItemsSource="{Binding ClusterRoles}"
+                              SelectedItem="{Binding ClusterRole}" />
+                  </StackPanel>
+                  <TextBox Watermark="Join token"
+                           PasswordChar="*"
+                           Text="{Binding ClusterToken}" />
+                  <TextBox Watermark="Coordinator IP (workers; blank = UDP beacon)"
+                           Text="{Binding ClusterHost}" />
+                  <TextBlock Text="{Binding ClusterStatusText}" TextWrapping="Wrap" Opacity="0.8" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Save cluster settings" Command="{Binding SaveClusterCommand}" />
+                    <Button Content="Refresh nodes" Command="{Binding RefreshClusterCommand}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <ItemsControl ItemsSource="{Binding MetricChips}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border CornerRadius="4"
+                            Padding="10,6"
+                            Margin="0,0,8,8"
+                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Key}" FontSize="11" Opacity="0.6" />
+                        <TextBlock Text="{Binding Value}" FontWeight="SemiBold" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <TabControl ItemsSource="{Binding Subtabs}"
+                          SelectedItem="{Binding Subtab}"
+                          IsVisible="{Binding HasSubtabs}" />
+
+              <ItemsControl ItemsSource="{Binding Snapshot.Rows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Margin="0,0,0,8"
+                            CornerRadius="8"
+                            Padding="14,12"
+                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectRowCommand}"
+                            CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel>
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                          <TextBlock Text="{Binding Subtitle}" Opacity="0.7" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Border Grid.Column="1"
+                                CornerRadius="4"
+                                Padding="8,2"
+                                Background="{DynamicResource AccentFillColorDefaultBrush}"
+                                IsVisible="{Binding HasBadge}">
+                          <TextBlock Text="{Binding Badge}" Foreground="White" FontSize="11" />
+                        </Border>
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+
+          <Border Grid.Column="1"
+                  Margin="16,0,0,0"
+                  Padding="14"
+                  CornerRadius="8"
+                  Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                  IsVisible="{Binding InspectorVisible}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Inspector" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding SelectedRow.Title}" FontSize="16" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SelectedRow.Detail}"
+                         TextWrapping="Wrap"
+                         Opacity="0.8" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </DockPanel>
+    </ui:NavigationView>
+  </DockPanel>
+</Window>

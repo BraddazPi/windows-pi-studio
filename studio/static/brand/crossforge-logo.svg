@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 56" role="img" aria-label="CrossForge">
+  <defs>
+    <linearGradient id="logo-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2d2d2d"/>
+      <stop offset="100%" stop-color="#252526"/>
+    </linearGradient>
+    <linearGradient id="logo-blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a8ad4"/>
+      <stop offset="100%" stop-color="#007acc"/>
+    </linearGradient>
+    <linearGradient id="logo-teal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4ec9b0"/>
+      <stop offset="100%" stop-color="#3aa896"/>
+    </linearGradient>
+  </defs>
+  <!-- Mark -->
+  <rect x="4" y="4" width="48" height="48" rx="11" fill="url(#logo-bg)" stroke="#3c3c3c" stroke-width="1"/>
+  <rect x="24" y="11" width="8" height="34" rx="4" fill="url(#logo-blue)"/>
+  <rect x="11" y="24" width="34" height="8" rx="4" fill="url(#logo-teal)"/>
+  <circle cx="28" cy="28" r="3" fill="#ffffff"/>
+  <circle cx="28" cy="28" r="1.6" fill="#007acc"/>
+  <!-- Wordmark -->
+  <text x="64" y="36" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.02em">
+    <tspan fill="#cccccc">Cross</tspan><tspan fill="#4ec9b0">Forge</tspan>
+  </text>
+</svg>

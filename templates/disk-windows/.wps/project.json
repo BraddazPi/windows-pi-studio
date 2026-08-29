@@ -1,0 +1,8 @@
+{
+  "name": "DISK",
+  "bundle_id": "local.disk.windows",
+  "template": "disk-windows",
+  "app_label": "D.I.S.K",
+  "product_name": "DISK",
+  "rid": "win-x64"
+}

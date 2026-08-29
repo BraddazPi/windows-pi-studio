@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=CrossForge Windows Builder
+GenericName=Windows App Builder
+Comment=Build native Windows apps from Linux (x86_64 or ARM64) with AI assist
+Exec=windows-pi-studio
+Icon=windows-pi-studio
+Terminal=false
+Categories=Development;IDE;
+Keywords=Windows;WinUI;Fluent;Avalonia;Raspberry;Pi;Cursor;AI;
+StartupNotify=true
+StartupWMClass=windows-pi-studio

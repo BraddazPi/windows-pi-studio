@@ -1,0 +1,34 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+user_projects/
+.env
+toolchain/dotnet/
+toolchain/downloads/
+toolchain/dotnet-home/
+toolchain/nuget-cache/
+toolchain/.dotnet-extract/
+toolchain/local-feed/*.nupkg
+toolchain/local-feed/*.snupkg
+# Vendored Tmds source is kept; large test/bin artifacts are not
+vendor/Tmds.DBus/**/bin/
+vendor/Tmds.DBus/**/obj/
+vendor/Tmds.DBus/test/
+vendor/Tmds.DBus/examples/
+vendor/Tmds.DBus/docs/
+bin/
+obj/
+*.exe
+*.zip
+.wps/build/
+# Snapcraft build outputs (keep snap/snapcraft.yaml, snap/gui/)
+snap/parts/
+snap/stage/
+snap/prime/
+snap/*.snap
+snap/build/
+snap/*.log
+.idea/
+.DS_Store

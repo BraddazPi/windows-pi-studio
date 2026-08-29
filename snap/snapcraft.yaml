@@ -1,0 +1,163 @@
+name: crossforge-windows-studio
+version: "1.0.7"
+title: CrossForge Windows Builder
+summary: Build native Windows apps from Linux — AI-agnostic IDE
+description: |
+  CrossForge Windows Builder is a professional Linux IDE for designing and
+  cross-compiling Windows 10/11 applications (Avalonia / Fluent) from any
+  Linux workstation.
+
+  Connect any AI assistant via the built-in OpenAPI bridge, or configure
+  optional built-in chat (OpenAI, Anthropic, Ollama, Cursor).
+
+  Not affiliated with Microsoft Corporation. This is not Visual Studio.
+
+  Subscription required for premium features after a free 14-day trial.
+  Privacy: https://BraddazPi.github.io/crossforge-legal/legal/privacy.html
+  Terms: https://BraddazPi.github.io/crossforge-legal/legal/terms.html
+  Support: braddazpi@gmail.com
+  Cancel subscription: https://BraddazPi.github.io/crossforge-legal/billing/index.html
+
+grade: stable
+confinement: strict
+base: core22
+license: Proprietary
+icon: gui/icon.png
+contact: https://BraddazPi.github.io/crossforge-legal
+website: https://BraddazPi.github.io/crossforge-legal
+source-code: https://github.com/BraddazPi/crossforge-legal
+issues: https://github.com/BraddazPi/crossforge-legal/issues
+
+architectures:
+  - build-on: [amd64]
+    build-for: [amd64]
+  - build-on: [arm64]
+    build-for: [arm64]
+
+apps:
+  crossforge-windows:
+    command: bin/launch
+    extensions: [gnome]
+    plugs:
+      - network
+      - network-bind
+      - home
+      - removable-media
+      - desktop
+      - desktop-legacy
+      - wayland
+      - x11
+      - opengl
+      - audio-playback
+    environment:
+      CROSSFORGE_PRODUCT: crossforge-windows-studio
+      CROSSFORGE_LICENSE_API: https://crossforge-license.onrender.com
+      CROSSFORGE_LEGAL_SITE: https://BraddazPi.github.io/crossforge-legal/legal
+      CROSSFORGE_BILLING_PORTAL: https://BraddazPi.github.io/crossforge-legal/billing/index.html
+      WPS_AI_PROVIDER: external
+      WPS_HOST: 127.0.0.1
+      WPS_PORT: "8767"
+
+parts:
+  app:
+    plugin: nil
+    source: ..
+    # Do NOT stage python/glib from the host: Debian 13 packages break core22 + gnome-42.
+    # Runtime Python/GI come from the gnome-42-2204 platform snap.
+    override-build: |
+      set -e
+      SRC="${CRAFT_PART_SRC:-${SNAPCRAFT_PART_SRC:-${SNAPCRAFT_PART_SOURCE:-}}}"
+      INSTALL="${CRAFT_PART_INSTALL:-${SNAPCRAFT_PART_INSTALL:-}}"
+      if [ -z "$SRC" ]; then
+        SRC="${CRAFT_PART_BUILD}/../src"
+      fi
+      if [ -z "$INSTALL" ]; then
+        echo "CRAFT_PART_INSTALL / SNAPCRAFT_PART_INSTALL not set" >&2
+        exit 1
+      fi
+      mkdir -p "$INSTALL/bin"
+      mkdir -p "$INSTALL/studio/pydeps"
+      rsync -a --exclude .git --exclude .venv --exclude toolchain/dotnet \
+        --exclude toolchain/downloads --exclude __pycache__ \
+        "$SRC"/ "$INSTALL/studio/"
+      # Install wheels for platform Python 3.10 (gnome-42 / core22), not host 3.13.
+      ARCH="${CRAFT_ARCH_BUILD_FOR:-${CRAFT_TARGET_ARCH:-$(uname -m)}}"
+      case "$ARCH" in
+        amd64|x86_64) PIP_PLAT=manylinux_2_17_x86_64 ;;
+        arm64|aarch64) PIP_PLAT=manylinux_2_17_aarch64 ;;
+        *) echo "Unsupported arch: $ARCH" >&2; exit 1 ;;
+      esac
+      python3 -m pip install \
+        --target="$INSTALL/studio/pydeps" \
+        --python-version 3.10 \
+        --implementation cp \
+        --abi cp310 \
+        --platform "$PIP_PLAT" \
+        --only-binary=:all: \
+        --index-url https://pypi.org/simple \
+        --trusted-host pypi.org \
+        --trusted-host files.pythonhosted.org \
+        -r "$INSTALL/studio/requirements.txt"
+      rm -rf "$INSTALL/studio/pydeps/bin"
+      find "$INSTALL" -type l | while read -r link || [ -n "${link:-}" ]; do
+        [ -z "${link:-}" ] && continue
+        target="$(readlink -f "$link" 2>/dev/null || true)"
+        case "$target" in
+          "$INSTALL"/*|"") ;;
+          *) echo "Removing external symlink: $link -> $(readlink "$link")"
+             rm -f "$link" ;;
+        esac
+      done || true
+      cat > "$INSTALL/bin/launch" <<'EOF'
+      #!/bin/sh
+      export WPS_ROOT="$SNAP/studio"
+      if [ -n "$SNAP_USER_DATA" ]; then
+        export WPS_TOOLCHAIN_DIR="$SNAP_USER_DATA/toolchain"
+        mkdir -p "$WPS_TOOLCHAIN_DIR"
+      fi
+      RUNTIME="${SNAP}/gnome-platform"
+      if [ ! -x "$RUNTIME/usr/bin/python3.10" ] && [ ! -x "$RUNTIME/usr/bin/python3" ]; then
+        for alt in /snap/gnome-42-2204/current /snap/gnome-42-2204/stable; do
+          if [ -x "$alt/usr/bin/python3.10" ] || [ -x "$alt/usr/bin/python3" ]; then
+            RUNTIME="$alt"
+            break
+          fi
+        done
+      fi
+      export PYTHONPATH="$WPS_ROOT/pydeps:$WPS_ROOT:${RUNTIME}/usr/lib/python3/dist-packages${PYTHONPATH:+:$PYTHONPATH}"
+      if [ -x "$RUNTIME/usr/bin/python3.10" ]; then
+        PY="$RUNTIME/usr/bin/python3.10"
+      elif [ -x "$RUNTIME/usr/bin/python3" ]; then
+        PY="$RUNTIME/usr/bin/python3"
+      else
+        echo "gnome-platform python3 not found" >&2
+        exit 1
+      fi
+      exec "$PY" "$WPS_ROOT/desktop_main.py" "$@"
+      EOF
+      chmod +x "$INSTALL/bin/launch"
+    override-prime: |
+      craftctl default
+      mkdir -p "$CRAFT_PRIME/meta/gui"
+      DESKTOP_SRC=""
+      for c in \
+        "${CRAFT_PROJECT_DIR}/snap/gui/crossforge-windows.desktop" \
+        "${CRAFT_PROJECT_DIR}/gui/crossforge-windows.desktop" \
+        "/home/pixel/Projects/windows-pi-studio/snap/gui/crossforge-windows.desktop"
+      do
+        if [ -f "$c" ]; then DESKTOP_SRC="$c"; break; fi
+      done
+      if [ -z "$DESKTOP_SRC" ]; then
+        echo "ERROR: crossforge-windows.desktop not found for prime" >&2
+        exit 1
+      fi
+      install -m 644 "$DESKTOP_SRC" "$CRAFT_PRIME/meta/gui/crossforge-windows.desktop"
+      ICON_DIR="$(dirname "$DESKTOP_SRC")"
+      if [ -f "$ICON_DIR/icon.png" ]; then
+        install -m 644 "$ICON_DIR/icon.png" "$CRAFT_PRIME/meta/gui/icon.png"
+      fi
+      echo "Primed desktop from $DESKTOP_SRC"
+    build-packages:
+      - python3
+      - python3-pip
+      - rsync

@@ -1,0 +1,18 @@
+{
+  "python_version": "3.13.5",
+  "min_python": [3, 13],
+  "release_tag": "20250723",
+  "note": "Relocatable CPython 3.13 from python-build-standalone. First launch downloads the matching Windows runtime into %LOCALAPPDATA%\\D.I.S.K. Same seed and models as desktop 1.0.16.",
+  "downloads": {
+    "arm64": {
+      "triple": "aarch64-pc-windows-msvc",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20250723/cpython-3.13.5%2B20250723-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
+      "sha256": "73a16356d1f21ad15467f14f5c53a6ab9ff717f8f9dc62cf865098d893338c95"
+    },
+    "x86_64": {
+      "triple": "x86_64-pc-windows-msvc",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20250723/cpython-3.13.5%2B20250723-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+      "sha256": "4d88fdda4a59e0d6d45953c37c2fcb4e114dd5a2d41cb5b24b75b42ab8328ff8"
+    }
+  }
+}
